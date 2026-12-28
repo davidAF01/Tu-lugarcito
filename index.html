@@ -485,6 +485,21 @@
                 <div id="diaryEntries" class="space-y-3"></div>
             </div>
         </section>
+        <!-- SECCIÓN: EJERCICIOS SEMANALES DE REDACCIÓN -->
+        <section class="glass rounded-3xl p-6 sm:p-8 space-y-6">
+            <div class="text-center space-y-1">
+                <h3 class="font-serif-romantic text-2xl sm:text-3xl text-white">Práctica de Redacción</h3>
+                <p class="text-sm text-pink-200/75">Un ejercicio nuevo cada semana con retroalimentación al instante</p>
+            </div>
+
+            <div class="flex justify-center">
+                <span id="redaccionProgress" class="text-xs px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-400/30 text-pink-200">
+                    Completados: 0 / 4
+                </span>
+            </div>
+
+            <div id="redaccionGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </section>
     </main>
 
     <footer class="max-w-5xl mx-auto px-4 mt-14 text-center text-xs text-pink-200/50">
@@ -1381,6 +1396,176 @@ const STORAGE_MEMORIES = 'cosasQueNoPuedoOlvidar_v1';
             }
             return nextIndex;
         }
+        const STORAGE_REDACCION = 'redaccionProgreso_v1';
+
+        const EJERCICIOS_REDACCION = [
+            {
+                id: 'sem1',
+                semana: 'Semana 1',
+                titulo: 'Claridad y concisión',
+                fechaDesbloqueo: '2026-12-28',
+                consigna: 'Elige la opción que expresa la idea con mayor claridad y sin redundancias:',
+                opciones: [
+                    'Se subió para arriba rápidamente para poder alcanzar a ver el inicio del evento.',
+                    'Subió rápido para alcanzar a ver el inicio del evento.',
+                    'Procedió a subir hacia la parte superior rápidamente con el fin de ver el inicio del evento.'
+                ],
+                correcta: 1,
+                explicacionBien: '¡Exacto! Eliminaste redundancias como "subió para arriba" y rodeos innecesarios.',
+                explicacionMal: 'Casi. Busca la opción que evite pleonasmos ("subió para arriba") y frases largas.'
+            },
+            {
+                id: 'sem2',
+                semana: 'Semana 2',
+                titulo: 'Uso de conectores',
+                fechaDesbloqueo: '2027-01-04',
+                consigna: 'Completa la oración con el conector de contraste más natural: "Quería salir a caminar, ______ empezó a llover fuerte."',
+                opciones: [
+                    'por lo tanto',
+                    'sin embargo',
+                    'además'
+                ],
+                correcta: 1,
+                explicacionBien: '¡Muy bien! "Sin embargo" marca el contraste entre las ganas de salir y la lluvia.',
+                explicacionMal: 'Revisa la relación entre ambas ideas: la segunda contradice a la primera, no es una consecuencia ni una suma.'
+            },
+            {
+                id: 'sem3',
+                semana: 'Semana 3',
+                titulo: 'Puntuación básica',
+                fechaDesbloqueo: '2027-01-11',
+                consigna: '¿Cuál de estas frases tiene mejor puntuación?',
+                opciones: [
+                    'Hola amor, espero que tengas un lindo día.',
+                    'Hola amor espero, que tengas un lindo día.',
+                    'Hola, amor espero que, tengas un lindo día.'
+                ],
+                correcta: 0,
+                explicacionBien: '¡Correcto! La coma separa el vocativo ("Hola amor,") del resto del mensaje de forma limpia.',
+                explicacionMal: 'Fíjate en dónde se hace la pausa natural: nunca debe ir coma entre "espero" y "que".'
+            },
+            {
+                id: 'sem4',
+                semana: 'Semana 4',
+                titulo: 'Coherencia y tono',
+                fechaDesbloqueo: '2027-01-18',
+                consigna: 'Para cerrar un correo formal agradeciendo ayuda, ¿cuál es la mejor opción?',
+                opciones: [
+                    'Bueno, ahí me avisas cualquier cosa, gracias.',
+                    'Agradezco de antemano su apoyo. Quedo atenta a su respuesta.',
+                    'Gracias por nada, ahí nos vemos luego.'
+                ],
+                correcta: 1,
+                explicacionBien: '¡Excelente! Mantiene un tono respetuoso, claro y profesional.',
+                explicacionMal: 'Intenta con la opción que mantenga un registro cordial y formal adecuado para un cierre.'
+            }
+        ];
+
+        let redaccionEstado = {};
+        try {
+            redaccionEstado = JSON.parse(localStorage.getItem(STORAGE_REDACCION) || '{}') || {};
+        } catch (_) {
+            redaccionEstado = {};
+        }
+
+        function saveRedaccion() {
+            try {
+                localStorage.setItem(STORAGE_REDACCION, JSON.stringify(redaccionEstado));
+            } catch (_) {}
+        }
+
+        function responderEjercicio(id, idxElegido) {
+            const ej = EJERCICIOS_REDACCION.find(e => e.id === id);
+            if (!ej) return;
+
+            redaccionEstado[id] = {
+                elegida: idxElegido,
+                acertado: idxElegido === ej.correcta
+            };
+            saveRedaccion();
+            renderRedaccion();
+        }
+
+        function renderRedaccion() {
+            const grid = document.getElementById('redaccionGrid');
+            const progress = document.getElementById('redaccionProgress');
+            if (!grid || !progress) return;
+
+            const hoy = new Date();
+            hoy.setHours(0, 0, 0, 0);
+
+            const completados = EJERCICIOS_REDACCION.filter(ej => redaccionEstado[ej.id]?.acertado).length;
+            progress.textContent = `Completados: ${completados} / ${EJERCICIOS_REDACCION.length}`;
+            grid.innerHTML = '';
+
+            EJERCICIOS_REDACCION.forEach(ej => {
+                const fechaApertura = new Date(ej.fechaDesbloqueo + 'T00:00:00');
+                const bloqueado = hoy < fechaApertura;
+                const estado = redaccionEstado[ej.id];
+
+                const card = document.createElement('div');
+                card.className = 'bg-white/5 border rounded-2xl p-5 space-y-4 transition ' +
+                    (bloqueado
+                        ? 'border-white/10 opacity-75'
+                        : estado?.acertado
+                            ? 'border-emerald-400/40 bg-emerald-500/5'
+                            : 'border-pink-400/25');
+
+                if (bloqueado) {
+                    const diasFaltan = Math.ceil((fechaApertura - hoy) / (1000 * 60 * 60 * 24));
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs uppercase tracking-wider text-pink-300/80 font-semibold">${ej.semana}</span>
+                            <span class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-white/70 inline-flex items-center gap-1">
+                                <i data-lucide="lock" class="w-3.5 h-3.5"></i> Bloqueado
+                            </span>
+                        </div>
+                        <h4 class="font-serif-romantic text-xl text-white">${ej.titulo}</h4>
+                        <p class="text-xs text-pink-200/70">Se desbloquea el <strong>${ej.fechaDesbloqueo}</strong> (en ${diasFaltan} ${diasFaltan === 1 ? 'día' : 'días'}).</p>
+                    `;
+                } else {
+                    const opcionesHtml = ej.opciones.map((op, i) => {
+                        let style = 'bg-white/5 border-white/15 hover:bg-white/10 text-pink-50';
+                        if (estado && estado.elegida === i) {
+                            style = estado.acertado
+                                ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-100'
+                                : 'bg-rose-500/20 border-rose-400/60 text-rose-100';
+                        }
+                        return `
+                            <button type="button" onclick="responderEjercicio('${ej.id}', ${i})"
+                                class="w-full text-left text-xs sm:text-sm p-3 rounded-xl border transition ${style}">
+                                ${op}
+                            </button>
+                        `;
+                    }).join('');
+
+                    let feedbackHtml = '';
+                    if (estado) {
+                        feedbackHtml = estado.acertado
+                            ? `<p class="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-400/30 rounded-xl p-3">✅ ${ej.explicacionBien}</p>`
+                            : `<p class="text-xs text-rose-300 bg-rose-500/10 border border-rose-400/30 rounded-xl p-3">❌ ${ej.explicacionMal}</p>`;
+                    }
+
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs uppercase tracking-wider text-pink-300 font-semibold">${ej.semana}</span>
+                            ${estado?.acertado
+                                ? '<span class="text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200">✓ Correcto</span>'
+                                : '<span class="text-xs px-2.5 py-1 rounded-full bg-pink-500/20 text-pink-200">Disponible</span>'}
+                        </div>
+                        <h4 class="font-serif-romantic text-xl text-white">${ej.titulo}</h4>
+                        <p class="text-sm text-pink-100/90 leading-relaxed">${ej.consigna}</p>
+                        <div class="space-y-2">${opcionesHtml}</div>
+                        ${feedbackHtml}
+                    `;
+                }
+
+                grid.appendChild(card);
+            });
+            lucide.createIcons();
+        }
+
+        window.addEventListener('DOMContentLoaded', renderRedaccion);
     </script>
 </body>
 </html>
