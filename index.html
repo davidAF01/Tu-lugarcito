@@ -489,7 +489,7 @@
         <section class="glass rounded-3xl p-6 sm:p-8 space-y-6">
             <div class="text-center space-y-1">
                 <h3 class="font-serif-romantic text-2xl sm:text-3xl text-white">Práctica de Redacción</h3>
-                <p class="text-sm text-pink-200/75">Un ejercicio nuevo cada semana para mi niña hermosa</p>
+                <p class="text-sm text-pink-200/75">Un ejercicio nuevo cada día para mi niña hermosa</p>
             </div>
 
             <div class="flex justify-center">
@@ -1398,12 +1398,12 @@ const STORAGE_MEMORIES = 'cosasQueNoPuedoOlvidar_v1';
         }
         const STORAGE_REDACCION = 'redaccionProgreso_v1';
 
-        const EJERCICIOS_REDACCION = [
+const EJERCICIOS_REDACCION = [
             {
-                id: 'sem1',
-                semana: 'Semana 1',
+                id: 'dia1',
+                semana: 'Día 1',
                 titulo: 'Claridad y concisión',
-                fechaDesbloqueo: '2026-12-28',
+                fechaDesbloqueo: '2026-12-30',
                 consigna: 'Elige la opción que expresa la idea con mayor claridad y sin redundancias:',
                 opciones: [
                     'Se subió para arriba rápidamente para poder alcanzar a ver el inicio del evento.',
@@ -1415,10 +1415,10 @@ const STORAGE_MEMORIES = 'cosasQueNoPuedoOlvidar_v1';
                 explicacionMal: 'Casi. Busca la opción que evite pleonasmos ("subió para arriba") y frases largas.'
             },
             {
-                id: 'sem2',
-                semana: 'Semana 2',
+                id: 'dia2',
+                semana: 'Día 2',
                 titulo: 'Uso de conectores',
-                fechaDesbloqueo: '2027-01-04',
+                fechaDesbloqueo: '2026-12-31',
                 consigna: 'Completa la oración con el conector de contraste más natural: "Quería salir a caminar, ______ empezó a llover fuerte."',
                 opciones: [
                     'por lo tanto',
@@ -1430,10 +1430,10 @@ const STORAGE_MEMORIES = 'cosasQueNoPuedoOlvidar_v1';
                 explicacionMal: 'Revisa la relación entre ambas ideas: la segunda contradice a la primera, no es una consecuencia ni una suma.'
             },
             {
-                id: 'sem3',
-                semana: 'Semana 3',
+                id: 'dia3',
+                semana: 'Día 3',
                 titulo: 'Puntuación básica',
-                fechaDesbloqueo: '2027-01-11',
+                fechaDesbloqueo: '2027-01-01',
                 consigna: '¿Cuál de estas frases tiene mejor puntuación?',
                 opciones: [
                     'Hola amor, espero que tengas un lindo día.',
@@ -1445,10 +1445,10 @@ const STORAGE_MEMORIES = 'cosasQueNoPuedoOlvidar_v1';
                 explicacionMal: 'Fíjate en dónde se hace la pausa natural: nunca debe ir coma entre "espero" y "que".'
             },
             {
-                id: 'sem4',
-                semana: 'Semana 4',
+                id: 'dia4',
+                semana: 'Día 4',
                 titulo: 'Coherencia y tono',
-                fechaDesbloqueo: '2027-01-18',
+                fechaDesbloqueo: '2027-01-02',
                 consigna: 'Para cerrar un correo formal agradeciendo ayuda, ¿cuál es la mejor opción?',
                 opciones: [
                     'Bueno, ahí me avisas cualquier cosa, gracias.',
@@ -1458,9 +1458,38 @@ const STORAGE_MEMORIES = 'cosasQueNoPuedoOlvidar_v1';
                 correcta: 1,
                 explicacionBien: '¡Excelente! Mantiene un tono respetuoso, claro y profesional.',
                 explicacionMal: 'Intenta con la opción que mantenga un registro cordial y formal adecuado para un cierre.'
+            },
+            {
+                id: 'dia5',
+                semana: 'Día 5',
+                titulo: 'Evitar repeticiones',
+                fechaDesbloqueo: '2027-01-03',
+                consigna: '¿Cuál oración suena más natural y evita repetir la misma palabra?',
+                opciones: [
+                    'Me gustó la película porque la película tenía un final muy bueno.',
+                    'Me gustó la película porque tenía un final muy bueno.',
+                    'Me gustó la película porque esa película fue una película muy buena.'
+                ],
+                correcta: 1,
+                explicacionBien: '¡Exacto! El sujeto ya se entiende sin necesidad de repetir "la película".',
+                explicacionMal: 'Fíjate cuál suena más fluida al leerla en voz alta sin repetir tanto el sustantivo.'
+            },
+            {
+                id: 'dia6',
+                semana: 'Día 6',
+                titulo: 'Precisión al escribir',
+                fechaDesbloqueo: '2027-01-04',
+                consigna: 'Elige la frase mejor escrita:',
+                opciones: [
+                    'A ver si mañana nos vemos un rato.',
+                    'Haber si mañana nos vemos un rato.',
+                    'A ver si mañana nos bemos un rato.'
+                ],
+                correcta: 0,
+                explicacionBien: '¡Perfecto! "A ver" se usa para expresar expectación o curiosidad; "haber" es un verbo.',
+                explicacionMal: 'Ojo con la diferencia entre "a ver" (de ver/intentar) y "haber" (verbo auxiliar).'
             }
         ];
-
         let redaccionEstado = {};
         try {
             redaccionEstado = JSON.parse(localStorage.getItem(STORAGE_REDACCION) || '{}') || {};
